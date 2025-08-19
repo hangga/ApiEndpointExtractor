@@ -40,6 +40,8 @@ public class ApiEndpointExtractor extends JFrame {
         resultArea = new JTextArea();
         resultArea.setEditable(false);
         resultArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        resultArea.setBackground(new Color(0, 30, 0));  // hijau gelap
+        resultArea.setForeground(new Color(0, 255, 0)); // neon green
         JScrollPane scrollPane = new JScrollPane(resultArea);
         scrollPane.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createEmptyBorder(5, 10, 5, 10),
@@ -70,7 +72,6 @@ public class ApiEndpointExtractor extends JFrame {
 
         SwingWorker<String, String> worker = new SwingWorker<>() {
             private final Set<String> foundRetrofitEndpoints = new TreeSet<>();
-//            private final Set<String> foundOtherEndpoints = new TreeSet<>();
             private final Set<String> foundBaseUrls = new TreeSet<>();
 
             @Override
@@ -88,7 +89,9 @@ public class ApiEndpointExtractor extends JFrame {
                     int total = classes.size();
                     publish("Total classes to process: " + total);
 
-                    Pattern apiUrlPattern = Pattern.compile("\"(https?://[^\"]*?(?i)api[^\"]*?)\"");
+//                    Pattern apiUrlPattern = Pattern.compile("\"(https?://[^\"]*?(?i)api[^\"]*?)\"");
+                    Pattern apiUrlPattern = Pattern.compile("\"(https?://[^\"]+)\"");
+
                     Pattern retrofitPattern = Pattern.compile("@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\\(\"([^\"]+)\"\\)");
 //                    Pattern generalUrlPattern = Pattern.compile("\"(https?://[^\"]+)\"");
 
@@ -114,14 +117,6 @@ public class ApiEndpointExtractor extends JFrame {
                                     foundRetrofitEndpoints.add(fullEndpoint);
                                 }
                             }
-
-                            //                            Matcher mGeneral = generalUrlPattern.matcher(code);
-                            //                            while (mGeneral.find()) {
-                            //                                String url = mGeneral.group(1);
-                            //                                if (!isRetrofitEndpoint(url) && url.matches(".*(?i)api.*|.*(?i)v1.*|.*(?i)auth.*")) {
-                            //                                    foundOtherEndpoints.add(url);
-                            //                                }
-                            //                            }
                         }
                     }
 
@@ -150,30 +145,12 @@ public class ApiEndpointExtractor extends JFrame {
                         finalReport.append("\n");
                     }
 
-                    //                    finalReport.append("=== Found Potential Endpoints (Other Libraries) ===\n");
-                    //                    if (foundOtherEndpoints.isEmpty()) {
-                    //                        finalReport.append("No other potential endpoints found.\n");
-                    //                    } else {
-                    //                        for (String endpoint : foundOtherEndpoints) {
-                    //                            finalReport.append("- ").append(endpoint).append("\n");
-                    //                        }
-                    //                    }
-
                     return finalReport.toString();
 
                 } catch (Exception e) {
                     return "Error during processing: " + e.getMessage();
                 }
             }
-
-//            private boolean isRetrofitEndpoint(String url) {
-//                for (String endpoint : foundRetrofitEndpoints) {
-//                    if (endpoint.contains(url)) {
-//                        return true;
-//                    }
-//                }
-//                return false;
-//            }
 
             @Override
             protected void process(List<String> chunks) {
