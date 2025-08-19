@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import jadx.api.JadxArgs;
 import jadx.api.JadxDecompiler;
 import jadx.api.JavaClass;
+import com.formdev.flatlaf.FlatDarculaLaf; // Pilihan lain: FlatIntelliJLaf, FlatLightLaf
 
 public class ApiEndpointExtractor extends JFrame {
 
@@ -26,7 +27,6 @@ public class ApiEndpointExtractor extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // Top Panel
         JPanel top = new JPanel(new BorderLayout(5, 5));
         fileField = new JTextField();
         fileField.setEditable(false);
@@ -37,18 +37,16 @@ public class ApiEndpointExtractor extends JFrame {
         top.add(browseButton, BorderLayout.EAST);
         add(top, BorderLayout.NORTH);
 
-        // Center Panel with Scrollable Text Area
         resultArea = new JTextArea();
         resultArea.setEditable(false);
         resultArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
         JScrollPane scrollPane = new JScrollPane(resultArea);
         scrollPane.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createEmptyBorder(5, 10, 5, 10),
-            BorderFactory.createLineBorder(Color.GRAY)
+            BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor"))
         ));
         add(scrollPane, BorderLayout.CENTER);
 
-        // Bottom Panel for Status
         statusLabel = new JLabel("Please select an APK file to begin.");
         statusLabel.setHorizontalAlignment(SwingConstants.CENTER);
         statusLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
@@ -57,7 +55,7 @@ public class ApiEndpointExtractor extends JFrame {
 
     private void chooseFile() {
         JFileChooser chooser = new JFileChooser();
-        chooser.setFileFilter(new FileNameExtensionFilter("APK Files", "apk"));
+        chooser.setFileFilter(new FileNameExtensionFilter("APK Files", "apk","xapk"));
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File file = chooser.getSelectedFile();
             fileField.setText(file.getAbsolutePath());
@@ -71,8 +69,9 @@ public class ApiEndpointExtractor extends JFrame {
         browseButton.setEnabled(false);
 
         SwingWorker<String, String> worker = new SwingWorker<String, String>() {
-            private final Set<String> foundBaseUrls = new HashSet<>();
-            private final Set<String> foundEndpoints = new TreeSet<>(); // Use TreeSet for sorted output
+            private final Set<String> foundRetrofitEndpoints = new TreeSet<>();
+            private final Set<String> foundOtherEndpoints = new TreeSet<>();
+            private final Set<String> foundBaseUrls = new TreeSet<>();
 
             @Override
             protected String doInBackground() {
@@ -88,12 +87,9 @@ public class ApiEndpointExtractor extends JFrame {
                     int total = classes.size();
                     publish("Total classes to process: " + total);
 
-                    // Refined regex for HTTP URLs in string literals
-                    Pattern generalUrlPattern = Pattern.compile("\"(https?://[^\"]+)\"");
-                    // Regex for Retrofit annotations (more general)
+                    Pattern apiUrlPattern = Pattern.compile("\"(https?://[^\"]*?(?i)api[^\"]*?)\"");
                     Pattern retrofitPattern = Pattern.compile("@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\\(\"([^\"]+)\"\\)");
-                    // Regex for common networking library calls (e.g., OkHttp, Volley)
-                    Pattern networkCallPattern = Pattern.compile("new Request\\.Builder\\(\\)\\.url\\(\"([^\"]+)\"\\)");
+                    Pattern generalUrlPattern = Pattern.compile("\"(https?://[^\"]+)\"");
 
                     int count = 0;
                     for (JavaClass cls : classes) {
@@ -102,44 +98,34 @@ public class ApiEndpointExtractor extends JFrame {
 
                         String code = cls.getCode();
                         if (code != null) {
-                            // Find URLs from general string literals
-                            Matcher mGeneral = generalUrlPattern.matcher(code);
-                            while (mGeneral.find()) {
-                                String url = mGeneral.group(1);
-                                if (url.contains("/")) {
-                                    // Heuristic: consider it a base URL if it's not just a domain
-                                    foundBaseUrls.add(url);
-                                    publish("Found potential base URL: " + url);
-                                }
+                            Matcher mApiUrl = apiUrlPattern.matcher(code);
+                            while (mApiUrl.find()) {
+                                String url = mApiUrl.group(1);
+                                foundBaseUrls.add(url);
                             }
 
-                            // Find Retrofit annotations
                             Matcher mRetro = retrofitPattern.matcher(code);
                             while (mRetro.find()) {
                                 String httpMethod = mRetro.group(1);
                                 String path = mRetro.group(2);
                                 if (path != null && !path.isEmpty()) {
                                     String fullEndpoint = httpMethod + " " + path;
-                                    foundEndpoints.add(fullEndpoint);
-                                    publish("Found Retrofit endpoint: " + fullEndpoint);
+                                    foundRetrofitEndpoints.add(fullEndpoint);
                                 }
                             }
 
-                            // Find URLs in generic network library calls
-                            Matcher mNetwork = networkCallPattern.matcher(code);
-                            while (mNetwork.find()) {
-                                String url = mNetwork.group(1);
-                                if (url != null && !url.isEmpty()) {
-                                    foundEndpoints.add("NETWORK CALL " + url);
-                                    publish("Found generic network call: " + url);
-                                }
-                            }
+//                            Matcher mGeneral = generalUrlPattern.matcher(code);
+//                            while (mGeneral.find()) {
+//                                String url = mGeneral.group(1);
+//                                if (!isRetrofitEndpoint(url) && url.matches(".*(?i)api.*|.*(?i)v1.*|.*(?i)auth.*")) {
+//                                    foundOtherEndpoints.add(url);
+//                                }
+//                            }
                         }
                     }
 
-                    // Append endpoints to base URLs for a more complete picture
                     StringBuilder finalReport = new StringBuilder();
-                    finalReport.append("=== Found Base URLs ===\n");
+                    finalReport.append("=== Found Base URLs with 'api' ===\n");
                     if (foundBaseUrls.isEmpty()) {
                         finalReport.append("No base URLs found.\n\n");
                     } else {
@@ -149,27 +135,46 @@ public class ApiEndpointExtractor extends JFrame {
                         finalReport.append("\n");
                     }
 
-                    finalReport.append("=== Found Endpoints ===\n");
-                    if (foundEndpoints.isEmpty()) {
-                        finalReport.append("No endpoints found.\n");
+                    finalReport.append("=== Found Endpoints via Retrofit ===\n");
+                    if (foundRetrofitEndpoints.isEmpty()) {
+                        finalReport.append("No Retrofit endpoints found.\n\n");
                     } else {
-                        for (String endpoint : foundEndpoints) {
+                        for (String endpoint : foundRetrofitEndpoints) {
                             finalReport.append("- ").append(endpoint).append("\n");
                         }
+                        finalReport.append("\n");
                     }
+
+//                    finalReport.append("=== Found Potential Endpoints (Other Libraries) ===\n");
+//                    if (foundOtherEndpoints.isEmpty()) {
+//                        finalReport.append("No other potential endpoints found.\n");
+//                    } else {
+//                        for (String endpoint : foundOtherEndpoints) {
+//                            finalReport.append("- ").append(endpoint).append("\n");
+//                        }
+//                    }
 
                     return finalReport.toString();
 
                 } catch (Exception e) {
-                    return "Error: " + e.getMessage();
+                    return "Error during processing: " + e.getMessage();
                 }
+            }
+
+            private boolean isRetrofitEndpoint(String url) {
+                for (String endpoint : foundRetrofitEndpoints) {
+                    if (endpoint.contains(url)) {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             @Override
             protected void process(List<String> chunks) {
                 for (String s : chunks) {
                     resultArea.append(s + "\n");
-                    resultArea.setCaretPosition(resultArea.getDocument().getLength()); // Auto-scroll
+                    resultArea.setCaretPosition(resultArea.getDocument().getLength());
                 }
             }
 
@@ -192,6 +197,9 @@ public class ApiEndpointExtractor extends JFrame {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
+            // Set look and feel ke FlatLaf
+            FlatDarculaLaf.setup();
+
             ApiEndpointExtractor frame = new ApiEndpointExtractor();
             frame.setVisible(true);
             frame.setLocationRelativeTo(null);
