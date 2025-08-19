@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id 'com.github.johnrengelman.shadow' version '8.1.1' // Tambahkan plugin ini
 }
 
 group = 'io.github.hangga'
@@ -17,19 +18,29 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    // Core Jadx
+    implementation 'com.formdev:flatlaf:3.5'
     implementation 'io.github.skylot:jadx-core:1.5.2'
-
-    // Input plugins (pilih sesuai kebutuhan)
-    implementation 'io.github.skylot:jadx-dex-input:1.5.2'      // membaca dex/apk
-    implementation 'io.github.skylot:jadx-java-input:1.5.2'     // support java bytecode
-    // implementation 'io.github.skylot:jadx-java-convert:1.5.2' // pilih salah satu java plugin
-    implementation 'io.github.skylot:jadx-smali-input:1.5.2'    // support smali
-    implementation 'io.github.skylot:jadx-raung-input:1.5.2'    // support raung
+    implementation 'io.github.skylot:jadx-dex-input:1.5.2'
+    implementation 'io.github.skylot:jadx-java-input:1.5.2'
+    implementation 'io.github.skylot:jadx-smali-input:1.5.2'
+    implementation 'io.github.skylot:jadx-raung-input:1.5.2'
 }
 
 application {
     mainClass = 'id.web.hangga.ApiEndpointExtractor'
+}
+
+// Konfigurasi shadowJar untuk menentukan mainClass
+jar {
+    manifest {
+        attributes 'Main-Class': 'id.web.hangga.ApiEndpointExtractor'
+    }
+}
+
+shadowJar {
+    manifest {
+        attributes 'Main-Class': 'id.web.hangga.ApiEndpointExtractor'
+    }
 }
 
 test {
