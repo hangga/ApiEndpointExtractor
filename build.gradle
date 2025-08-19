@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'io.github.hangga'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    google()
+    maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/'}
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // Core Jadx
+    implementation 'io.github.skylot:jadx-core:1.5.2'
+
+    // Input plugins (pilih sesuai kebutuhan)
+    implementation 'io.github.skylot:jadx-dex-input:1.5.2'      // membaca dex/apk
+    implementation 'io.github.skylot:jadx-java-input:1.5.2'     // support java bytecode
+    // implementation 'io.github.skylot:jadx-java-convert:1.5.2' // pilih salah satu java plugin
+    implementation 'io.github.skylot:jadx-smali-input:1.5.2'    // support smali
+    implementation 'io.github.skylot:jadx-raung-input:1.5.2'    // support raung
+}
+
+application {
+    mainClass = 'id.web.hangga.ApiEndpointExtractor'
+}
+
+test {
+    useJUnitPlatform()
+}
