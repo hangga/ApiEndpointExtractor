@@ -33,86 +33,6 @@ public class ApiEndpointExtractor extends JFrame {
     private final CardLayout cardLayout;
 
     public ApiEndpointExtractor() {
-        //        setTitle("APK API Endpoint Extractor");
-        //        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        //        setLayout(new BorderLayout());
-        //
-        //        // Top panel (browse + action buttons)
-        //        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        //        top.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        //
-        //        fileField = new JTextField(35);
-        //        fileField.setEditable(false);
-        //
-        //        // === Main buttons ===
-        //        browseButton = new JButton("Browse");
-        //        browseButton.putClientProperty("JButton.buttonType", "primary");
-        //        browseButton.addActionListener(e -> chooseFile());
-        //
-        //        clearButton  = new JButton("Clear",  UIManager.getIcon("Actions.Trash"));
-        //        copyButton   = new JButton("Copy",   UIManager.getIcon("Actions.Copy"));
-        //        exportButton = new JButton("Export", UIManager.getIcon("Actions.Save"));
-        //        resetButton  = new JButton("Reset",  UIManager.getIcon("Actions.Refresh"));
-        //        aboutButton  = new JButton("About",  UIManager.getIcon("Actions.Info"));
-        //
-        //
-        //        exportButton.addActionListener(e -> exportToFile());
-        //        resetButton.addActionListener(e -> resetApplication());
-        //        aboutButton.addActionListener(e -> showAboutDialog());
-        //
-        //        // Add to top panel
-        //        top.add(fileField);
-        //        top.add(browseButton);
-        //        top.add(clearButton);
-        //        top.add(copyButton);
-        //        top.add(exportButton);
-        //        top.add(resetButton);
-        //        top.add(aboutButton);
-        //
-        //        add(top, BorderLayout.NORTH);
-        //
-        //        // Main content
-        //        cardLayout = new CardLayout();
-        //        mainContentPanel = new JPanel(cardLayout);
-        //
-        //        // Initial "welcome" panel
-        //        JPanel initialPanel = new JPanel(new GridBagLayout());
-        //        statusLabel = new JLabel("Please select an APK file to begin.");
-        //        statusLabel.setFont(statusLabel.getFont().deriveFont(Font.BOLD, 16f));
-        //        initialPanel.add(statusLabel);
-        //        mainContentPanel.add(initialPanel, "INITIAL");
-        //
-        //
-        //
-        //
-        //        // Processing / result panel
-        //        resultArea = new JTextArea();
-        //        resultArea.setEditable(false);
-        //        resultArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        //        resultArea.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        //
-        //        // Register actions
-        //        clearButton.addActionListener(e -> resultArea.setText(""));
-        //        copyButton.addActionListener(e -> {
-        //            StringSelection sel = new StringSelection(resultArea.getText());
-        //            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(sel, null);
-        //        });
-        //
-        //        JScrollPane scrollPane = new JScrollPane(resultArea);
-        //        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        //
-        //        JPanel processingPanel = new JPanel(new BorderLayout());
-        //        processingPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 15, 15));
-        //        processingPanel.add(scrollPane, BorderLayout.CENTER);
-        //
-        //        mainContentPanel.add(processingPanel, "PROCESSING");
-        //
-        //        add(mainContentPanel, BorderLayout.CENTER);
-        //
-        //        // Show welcome view
-        //        cardLayout.show(mainContentPanel, "INITIAL");
-        //        setSize(960, 600);
-        //        setLocationRelativeTo(null);
         setTitle("APK API Endpoint Extractor");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
@@ -129,8 +49,6 @@ public class ApiEndpointExtractor extends JFrame {
         browseButton.putClientProperty("JButton.buttonType", "primary");
         browseButton.addActionListener(e -> chooseFile());
 
-        //    private final JButton clearButton;
-        //    private final JButton copyButton;
         JButton exportButton = new JButton("Export", UIManager.getIcon("Actions.Save"));
         JButton resetButton = new JButton("Reset", UIManager.getIcon("Actions.Refresh"));
         JButton aboutButton = new JButton("About", UIManager.getIcon("Actions.Info"));
