@@ -1,5 +1,14 @@
 package id.web.hangga;
 
+/*
+  Credit to:
+  - https://patorjk.com/software/taag/
+  - Jadx Decompiler
+  - ApkParser
+  - FlatLaf
+  - FormDev
+ */
+
 import java.awt.*;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -116,7 +125,8 @@ public class ApiEndpointExtractor extends JFrame {
 
     private void showAboutDialog() {
         JEditorPane ep = new JEditorPane("text/html", "<html><body style='font-family:sans-serif; font-size:12px;'>" + "<p>Apk API Endpoint Extractor</p>" +
-            "<p>Built with passion by Hangga Aji Sayekti</p>" + "<p><a href='https://github.com/hangga'>https://github.com/hangga</a></p>" + "</body></html>");
+            "<p>Built with <span style='color:lime;'>selo ❤️ </span> by Hangga Aji Sayekti</p>"
+            + "<p><a href='https://github.com/hangga'>https://github.com/hangga</a></p>" + "</body></html>");
         ep.setEditable(false);
         ep.setOpaque(false);
 
@@ -182,33 +192,34 @@ public class ApiEndpointExtractor extends JFrame {
         resultArea.setText("");
 
         String banner = """
-             /$$$$$$$  /$$                         /$$ /$$ /$$           /$$                 \s
-            | $$__  $$|__/                        |__/| $$| $$          | $$                 \s
-            | $$  \\ $$ /$$  /$$$$$$$ /$$$$$$/$$$$  /$$| $$| $$  /$$$$$$ | $$$$$$$            \s
-            | $$$$$$$ | $$ /$$_____/| $$_  $$_  $$| $$| $$| $$ |____  $$| $$__  $$           \s
-            | $$__  $$| $$|  $$$$$$ | $$ \\ $$ \\ $$| $$| $$| $$  /$$$$$$$| $$  \\ $$           \s
-            | $$  \\ $$| $$ \\____  $$| $$ | $$ | $$| $$| $$| $$ /$$__  $$| $$  | $$           \s
-            | $$$$$$$/| $$ /$$$$$$$/| $$ | $$ | $$| $$| $$| $$|  $$$$$$$| $$  | $$ /$$ /$$ /$$
-            |_______/ |__/|_______/ |__/ |__/ |__/|__/|__/|__/ \\_______/|__/  |__/|__/|__/|__/
-                                                                                             \s
-                                                                                             \s
-                                                                                             \s""";
+         /$$$$$$$  /$$                         /$$ /$$ /$$           /$$                \s
+        | $$__  $$|__/                        |__/| $$| $$          | $$                \s
+        | $$  \\ $$ /$$  /$$$$$$$ /$$$$$$/$$$$  /$$| $$| $$  /$$$$$$ | $$$$$$$           \s
+        | $$$$$$$ | $$ /$$_____/| $$_  $$_  $$| $$| $$| $$ |____  $$| $$__  $$          \s
+        | $$__  $$| $$|  $$$$$$ | $$ \\ $$ \\ $$| $$| $$| $$  /$$$$$$$| $$  \\ $$          \s
+        | $$  \\ $$| $$ \\____  $$| $$ | $$ | $$| $$| $$| $$ /$$__  $$| $$  | $$          \s
+        | $$$$$$$/| $$ /$$$$$$$/| $$ | $$ | $$| $$| $$| $$|  $$$$$$$| $$  | $$ /$$ /$$ /$$
+        |_______/ |__/|_______/ |__/ |__/ |__/|__/|__/|__/ \\_______/|__/  |__/|__/|__/|__/
+                                                                                        \s
+                                                                                        \s
+                                                                                         \s""";
         resultArea.setText(banner + "\n");
         statusLabel.setText("Please wait... Processing " + apkFile.getName() + "...");
         browseButton.setEnabled(false);
 
         SwingWorker<String, String> worker = new SwingWorker<>() {
-            private final Set<String> okHttpEndpoints = new TreeSet<>();
-            private final Set<String> foundRetrofitEndpoints = new TreeSet<>();
-            private final Set<String> foundBaseUrls = new TreeSet<>();
+            private final Set<String> retrofitEndpoints = new TreeSet<>();
+            private final Set<String> okHttpEndpoints   = new TreeSet<>();
+            private final Set<String> volleyEndpoints   = new TreeSet<>();
+            private final Set<String> ktorEndpoints     = new TreeSet<>();
+            private final Set<String> genericUrls       = new TreeSet<>();
 
             @Override
             protected String doInBackground() {
                 try {
                     publish("Initializing Jadx...");
                     JadxArgs args = new JadxArgs();
-                    args.getInputFiles()
-                        .add(apkFile);
+                    args.getInputFiles().add(apkFile);
 
                     String mainPackage;
                     try (ApkFile apk = new ApkFile(apkFile)) {
@@ -223,8 +234,12 @@ public class ApiEndpointExtractor extends JFrame {
 
                     List<JavaClass> classes = decompiler.getClasses();
 
-                    Pattern apiUrlPattern = Pattern.compile("\"(https?://[^\"]+)\"");
+                    // === Regex patterns ===
+                    Pattern apiUrlPattern   = Pattern.compile("\"(https?://[^\"]+)\"");
                     Pattern retrofitPattern = Pattern.compile("@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\\(\"([^\"]+)\"\\)");
+                    Pattern okHttpPattern   = Pattern.compile("\\.url\\(\"(https?://[^\"]+)\"\\)");
+                    Pattern volleyPattern   = Pattern.compile("new\\s+(JsonObjectRequest|StringRequest)\\s*\\([^,]+,\\s*\"(https?://[^\"]+)\"");
+                    Pattern ktorPattern     = Pattern.compile("client\\.(get|post|put|delete)\\(\"(https?://[^\"]+)\"\\)");
 
                     int total = classes.size();
                     int count = 0;
@@ -238,31 +253,64 @@ public class ApiEndpointExtractor extends JFrame {
 
                         String code = cls.getCode();
                         if (code != null) {
+                            // Generic URLs
                             Matcher mApiUrl = apiUrlPattern.matcher(code);
                             while (mApiUrl.find()) {
-                                foundBaseUrls.add(mApiUrl.group(1));
+                                genericUrls.add(mApiUrl.group(1));
                             }
+
+                            // Retrofit
                             Matcher mRetro = retrofitPattern.matcher(code);
                             while (mRetro.find()) {
-                                foundRetrofitEndpoints.add(mRetro.group(1) + " " + mRetro.group(2));
+                                retrofitEndpoints.add(mRetro.group(1) + " " + mRetro.group(2));
+                            }
+
+                            // OkHttp
+                            Matcher mOk = okHttpPattern.matcher(code);
+                            while (mOk.find()) {
+                                okHttpEndpoints.add(mOk.group(1));
+                            }
+
+                            // Volley
+                            Matcher mVolley = volleyPattern.matcher(code);
+                            while (mVolley.find()) {
+                                volleyEndpoints.add(mVolley.group(2));
+                            }
+
+                            // Ktor
+                            Matcher mKtor = ktorPattern.matcher(code);
+                            while (mKtor.find()) {
+                                ktorEndpoints.add(mKtor.group(2));
                             }
                         }
                     }
 
+                    // === Final Report ===
                     StringBuilder finalReport = new StringBuilder();
-                    finalReport.append("=== Found Base URLs ===\n");
-                    foundBaseUrls.forEach(url -> finalReport.append("- ")
-                        .append(url)
-                        .append("\n"));
-                    finalReport.append("\n=== Found Endpoints via Retrofit ===\n");
-                    foundRetrofitEndpoints.forEach(ep -> finalReport.append("- ")
-                        .append(ep)
-                        .append("\n"));
 
-                    finalReport.append("\n=== OkHttp Request URLs ===\n");
-                    okHttpEndpoints.forEach(e -> finalReport.append("- ")
-                        .append(e)
-                        .append("\n"));
+                    finalReport.append("\n=== Retrofit Endpoints ===\n");
+                    if (retrofitEndpoints.isEmpty()) finalReport.append(" (none)\n");
+                    retrofitEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+
+                    
+                    finalReport.append("\n=== OkHttp Endpoints ===\n");
+                    if (okHttpEndpoints.isEmpty()) finalReport.append(" (none)\n");
+                    okHttpEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+
+                    
+                    finalReport.append("\n=== Volley Endpoints ===\n");
+                    if (volleyEndpoints.isEmpty()) finalReport.append(" (none)\n");
+                    volleyEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+
+                    
+                    finalReport.append("\n=== Ktor Endpoints ===\n");
+                    if (ktorEndpoints.isEmpty()) finalReport.append(" (none)\n");
+                    ktorEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+
+                    
+                    finalReport.append("\n=== Generic URLs Found ===\n");
+                    if (genericUrls.isEmpty()) finalReport.append(" (none)\n");
+                    genericUrls.forEach(url -> finalReport.append("- ").append(url).append("\n"));
 
                     return finalReport.toString();
 
@@ -275,8 +323,7 @@ public class ApiEndpointExtractor extends JFrame {
             protected void process(List<String> chunks) {
                 for (String s : chunks) {
                     resultArea.append(s + "\n");
-                    resultArea.setCaretPosition(resultArea.getDocument()
-                        .getLength());
+                    resultArea.setCaretPosition(resultArea.getDocument().getLength());
                 }
             }
 
@@ -294,6 +341,7 @@ public class ApiEndpointExtractor extends JFrame {
         };
         worker.execute();
     }
+
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
