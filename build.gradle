@@ -24,6 +24,8 @@ dependencies {
     implementation 'io.github.skylot:jadx-java-input:1.5.2'
     implementation 'io.github.skylot:jadx-smali-input:1.5.2'
     implementation 'io.github.skylot:jadx-raung-input:1.5.2'
+
+    implementation 'net.dongliu:apk-parser:2.6.10'
 }
 
 application {
