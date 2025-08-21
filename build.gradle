@@ -25,6 +25,10 @@ dependencies {
     implementation 'io.github.skylot:jadx-smali-input:1.5.2'
     implementation 'io.github.skylot:jadx-raung-input:1.5.2'
 
+    implementation 'com.android.tools.smali:smali-dexlib2:3.0.9'
+    implementation 'com.android.tools.smali:smali:3.0.9'
+    implementation 'com.android.tools.smali:smali-baksmali:3.0.9'
+
     implementation 'net.dongliu:apk-parser:2.6.10'
 }
 
@@ -32,7 +36,6 @@ application {
     mainClass = 'id.web.hangga.ApiEndpointExtractor'
 }
 
-// Konfigurasi shadowJar untuk menentukan mainClass
 jar {
     manifest {
         attributes 'Main-Class': 'id.web.hangga.ApiEndpointExtractor'
