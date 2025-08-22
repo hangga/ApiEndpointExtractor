@@ -188,7 +188,7 @@ public class ApiEndpointExtractor extends JFrame {
 
     private void chooseFile() {
         JFileChooser chooser = new JFileChooser();
-        chooser.setFileFilter(new FileNameExtensionFilter("APK Files", "apk", "xapk"));
+        chooser.setFileFilter(new FileNameExtensionFilter("APK Files", "apk", "xapk", "aab"));
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File file = chooser.getSelectedFile();
             fileField.setText(file.getAbsolutePath());
