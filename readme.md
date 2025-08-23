@@ -1,18 +1,35 @@
-# 📦 APK API Endpoint Extractor
+# APK API Endpoint Extractor
 
-A lightweight desktop tool to extract **API endpoints** from decompiled APK files.   
-Built with **Java Swing** + [JADX](https://github.com/skylot/jadx) + [Apk-parser](https://github.com/hsiafan/apk-parser).
+A desktop GUI tool for analyzing APK files and extracting potential API endpoints.  
+It scans decompiled Java code (via **jadx**), and falls back to **dexlib2** if decompilation fails, ensuring as many strings as possible are captured.  
+This tool is useful for **security researchers**, **reverse engineers**, or developers auditing their own mobile apps.
 
 ---
 
 ## ✨ Features
+- Extract API endpoints from popular HTTP libraries:
+    - **Retrofit** (`@GET`, `@POST`, etc.)
+    - **OkHttp**
+    - **Volley**
+    - **Ktor**
+- Detect generic URLs via regex.
+- Decompile with **jadx**.
+- Fallback string extraction with **dexlib2** (smali-level).
+- APK metadata extraction (package name, version, etc.) via **apk-parser**.
+- Interactive Swing-based GUI with progress updates.
 
-- 🔍 Extracts API endpoints from APKs (HTTP/HTTPS URLs, domains, endpoints).
-- 📂 Supports drag & drop or file picker for APK selection.
-- 📝 Results shown in real-time with monospace formatting.
-- 💾 Export results to file.
-- ♻️ Reset and start fresh anytime.
-- ℹ️ Simple About dialog.
+---
+
+## 🛠 Dependencies
+
+This project uses the following libraries:
+
+- [jadx-core](https://github.com/skylot/jadx) → Java decompiler for Android.
+- [dexlib2](https://github.com/JesusFreke/smali/tree/master/dexlib2) → Dalvik bytecode parsing.
+- [apk-parser](https://github.com/hsiafan/apk-parser) → Extracts APK metadata (package name, manifest, resources).
+- Java Swing (built-in) → GUI.
+
+All dependencies are pulled via **Gradle**.
 
 ---
 
@@ -98,6 +115,7 @@ MIT License © 2025 \[Your Name]
 ## 🙌 Acknowledgements
 
 * [JADX](https://github.com/skylot/jadx) for the decompiler engine
+* [apk-parser](https://github.com/hsiafan/apk-parser) for APK metadata extraction
 * Inspired by the need for simple **mobile security analysis tools**
 
 ---
