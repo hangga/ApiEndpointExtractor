@@ -1,7 +1,7 @@
 # 📦 APK API Endpoint Extractor
 
-> A lightweight desktop tool to extract **API endpoints** from decompiled APK files.  
-> Built with **Java Swing** + [JADX](https://github.com/skylot/jadx) + [Apk-parser](https://github.com/hsiafan/apk-parser).
+A lightweight desktop tool to extract **API endpoints** from decompiled APK files.   
+Built with **Java Swing** + [JADX](https://github.com/skylot/jadx) + [Apk-parser](https://github.com/hsiafan/apk-parser).
 
 ---
 
