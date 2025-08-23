@@ -1,10 +1,3 @@
-Siap 🚀
-Aku bikinkan draft **README.md** yang rapi dan informatif untuk tool `APK API Endpoint Extractor` kita.
-Formatnya standard GitHub (ada badge, screenshot placeholder, cara pakai, dll).
-
----
-
-````markdown
 # 📦 APK API Endpoint Extractor
 
 > A lightweight desktop tool to extract **API endpoints** from decompiled APK files.  
