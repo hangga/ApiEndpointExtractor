@@ -2,9 +2,7 @@
 
 A simple desktop GUI tool to poke around APKs and fish out hidden API endpoints.
 It tries to crack the APK open with jadx, and if jadx throws a tantrum, dexlib2 steps in as backup so you still catch those juicy strings.
-Perfect for security folks, reverse engineers, or just developers who are curious about what their own APKs are really up to 😁.
-
-
+Perfect for security folks, reverse engineers, or just developers who are curious about what their own APKs are really up to 😁 — as long as the APK isn’t heavily obfuscated, of course.
 
 ## ✨ Features
 - Extract API endpoints from popular HTTP libraries:
