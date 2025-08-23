@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.AppCompatTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:textSize="@dimen/smsp_default_text_and_hint_size"
+    android:textColor="@color/smsp_default_text_color"
+    android:ellipsize="marquee"
+    android:id="@+id/tv_spinner_item"
+    android:paddingLeft="0dp"
+    android:paddingRight="0dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:singleLine="true"
+    android:textAlignment="inherit"
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp"
+    style="?android:attr/spinnerItemStyle"/>

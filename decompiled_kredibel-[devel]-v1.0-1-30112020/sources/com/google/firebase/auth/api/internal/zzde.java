@@ -1,0 +1,50 @@
+package com.google.firebase.auth.api.internal;
+
+import android.os.RemoteException;
+import com.google.android.gms.common.api.internal.RemoteCall;
+import com.google.android.gms.common.api.internal.TaskApiCall;
+import com.google.android.gms.common.internal.Preconditions;
+import com.google.android.gms.tasks.TaskCompletionSource;
+
+/* compiled from: com.google.firebase:firebase-auth@@19.4.0 */
+/* loaded from: classes.dex */
+final class zzde extends zzff<Void, com.google.firebase.auth.internal.zzb> {
+    private final com.google.android.gms.internal.firebase_auth.zzdw zza;
+
+    public zzde(com.google.firebase.auth.internal.zzw zzwVar, String str, String str2, long j, boolean z, boolean z2) {
+        super(8);
+        Preconditions.checkNotNull(zzwVar);
+        Preconditions.checkNotEmpty(str);
+        this.zza = new com.google.android.gms.internal.firebase_auth.zzdw(zzwVar.zza(), str, str2, j, z, z2);
+    }
+
+    @Override // com.google.firebase.auth.api.internal.zzar
+    public final String zza() {
+        return "startMfaEnrollmentWithPhoneNumber";
+    }
+
+    @Override // com.google.firebase.auth.api.internal.zzff
+    public final void zze() {
+    }
+
+    @Override // com.google.firebase.auth.api.internal.zzar
+    public final TaskApiCall<zzeh, Void> zzb() {
+        return TaskApiCall.builder().setFeatures(com.google.android.gms.internal.firebase_auth.zze.zzb).setAutoResolveMissingFeatures(false).run(new RemoteCall(this) { // from class: com.google.firebase.auth.api.internal.zzdh
+            private final zzde zza;
+
+            {
+                this.zza = this;
+            }
+
+            @Override // com.google.android.gms.common.api.internal.RemoteCall
+            public final void accept(Object obj, Object obj2) throws RemoteException {
+                this.zza.zza((zzeh) obj, (TaskCompletionSource) obj2);
+            }
+        }).build();
+    }
+
+    final /* synthetic */ void zza(zzeh zzehVar, TaskCompletionSource taskCompletionSource) throws RemoteException {
+        this.zzh = new zzfm(this, taskCompletionSource);
+        zzehVar.zza().zza(this.zza, this.zzc);
+    }
+}

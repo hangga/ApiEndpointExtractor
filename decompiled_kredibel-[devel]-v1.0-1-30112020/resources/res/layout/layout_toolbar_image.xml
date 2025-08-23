@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/appBar"
+    android:background="@color/bg_page_default"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elevation="0dp">
+    <RelativeLayout
+        android:theme="@style/KredibelBlue"
+        android:id="@+id/toolbar"
+        android:background="?attr/colorPrimary"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:layout_scrollFlags="enterAlways|scroll">
+        <ImageView
+            android:id="@+id/btnBack"
+            android:background="@drawable/selector_global"
+            android:paddingLeft="16dp"
+            android:paddingTop="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone"
+            android:layout_width="?attr/actionBarSize"
+            android:layout_height="?attr/actionBarSize"
+            android:src="@drawable/ic_left_arrow_white"
+            android:scaleType="centerInside"
+            android:layout_centerVertical="true"/>
+        <ImageView
+            android:layout_width="80dp"
+            android:layout_height="?attr/actionBarSize"
+            android:src="@mipmap/logo_white_neww"
+            android:scaleType="centerInside"
+            android:layout_centerInParent="true"/>
+        <TextView
+            android:textSize="@dimen/title_size_toolbar"
+            android:textStyle="bold"
+            android:id="@+id/txtTitle"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"/>
+        <ImageView
+            android:id="@+id/btnNotif"
+            android:background="@drawable/selector_global"
+            android:paddingLeft="16dp"
+            android:paddingTop="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="16dp"
+            android:visibility="visible"
+            android:layout_width="?attr/actionBarSize"
+            android:layout_height="?attr/actionBarSize"
+            android:src="@mipmap/notification_icon"
+            android:scaleType="centerInside"
+            android:layout_alignParentRight="true"
+            android:layout_centerVertical="true"/>
+    </RelativeLayout>
+    <include layout="@layout/layout_progressbar"/>
+    <include layout="@layout/layout_search_box_toolbar"/>
+</com.google.android.material.appbar.AppBarLayout>

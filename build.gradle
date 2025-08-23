@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'application'
-    id 'com.github.johnrengelman.shadow' version '8.1.1' // Tambahkan plugin ini
+    id 'com.github.johnrengelman.shadow' version '8.1.1' // buat shadow jar
 }
 
 group = 'io.github.hangga'
@@ -36,16 +36,15 @@ application {
     mainClass = 'id.web.hangga.ApiEndpointExtractor'
 }
 
-jar {
+shadowJar {
+    archiveClassifier.set('all')
     manifest {
         attributes 'Main-Class': 'id.web.hangga.ApiEndpointExtractor'
     }
 }
 
-shadowJar {
-    manifest {
-        attributes 'Main-Class': 'id.web.hangga.ApiEndpointExtractor'
-    }
+build {
+    dependsOn shadowJar
 }
 
 test {

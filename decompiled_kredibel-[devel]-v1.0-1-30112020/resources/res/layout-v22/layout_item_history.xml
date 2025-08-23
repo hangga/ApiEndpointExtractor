@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@drawable/selector_global"
+    android:layout_width="match_parent"
+    android:layout_height="52dp">
+    <ImageView
+        android:id="@+id/icHistory"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginLeft="6dp"
+        android:src="@drawable/ic_history_gray_36dp"
+        android:layout_alignParentLeft="true"
+        android:layout_centerVertical="true"/>
+    <TextView
+        android:textColor="@color/color_tile"
+        android:id="@+id/txtNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/text_margin"
+        android:layout_marginRight="@dimen/text_margin"
+        android:text="@string/dummy_phone"
+        android:layout_toRightOf="@+id/icHistory"
+        android:layout_centerVertical="true"
+        android:layout_marginHorizontal="@dimen/text_margin"/>
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_arrow_right_36dp"
+        android:layout_alignParentRight="true"
+        android:layout_centerVertical="true"/>
+</RelativeLayout>
