@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sampleCek"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:layout_below="@+id/relSearchBox"
+    android:layout_centerHorizontal="true">
+    <TextView
+        android:gravity="center"
+        android:id="@+id/txtlabel"
+        android:layout_width="wrap_content"
+        android:layout_height="30dp"
+        android:text="@string/contoh"
+        android:layout_centerVertical="true"/>
+    <TextView
+        android:textStyle="bold"
+        android:textColor="@color/colorPrimary"
+        android:gravity="center"
+        android:id="@+id/txtDummyNumber"
+        android:background="@drawable/selector_global"
+        android:padding="6dp"
+        android:clickable="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="4dp"
+        android:text="@string/dummy_rek"
+        android:layout_toRightOf="@+id/txtlabel"/>
+</RelativeLayout>

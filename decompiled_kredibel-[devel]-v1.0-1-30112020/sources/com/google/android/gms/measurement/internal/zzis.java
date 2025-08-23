@@ -1,0 +1,16 @@
+package com.google.android.gms.measurement.internal;
+
+/* compiled from: com.google.android.gms:play-services-measurement-impl@@17.5.0 */
+/* loaded from: classes.dex */
+final class zzis implements Runnable {
+    private final /* synthetic */ zzim zza;
+
+    zzis(zzim zzimVar) {
+        this.zza = zzimVar;
+    }
+
+    @Override // java.lang.Runnable
+    public final void run() {
+        zzim.zza(this.zza, (zzin) null);
+    }
+}
