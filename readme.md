@@ -18,7 +18,7 @@
 
 ## 📸 Screenshot
 
-![screenshot](docs/screenshot.png)
+![screenshot](https://github.com/hangga/ApiEndpointExtractor/blob/main/Screenshot%202025-08-23%20at%2014.18.05.png?raw=true)
 
 *(replace with real screenshot of the app UI)*
 
