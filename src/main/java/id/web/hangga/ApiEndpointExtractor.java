@@ -56,6 +56,7 @@ public class ApiEndpointExtractor extends JFrame {
     private JButton aboutButton;
     private JPanel mainContentPanel;
     private CardLayout cardLayout;
+    Analyzer analyzer = new Analyzer();
 
     public ApiEndpointExtractor() {
         setTitle("APK API Endpoint Extractor");
@@ -294,47 +295,47 @@ public class ApiEndpointExtractor extends JFrame {
         }
     }
 
-    private String buildFinalReport(
-        Set<String> retrofitEndpoints,
-        Set<String> okHttpEndpoints,
-        Set<String> volleyEndpoints,
-        Set<String> ktorEndpoints,
-        Set<String> genericUrls
-    ) {
-        StringBuilder finalReport = new StringBuilder();
-
-        finalReport.append("\n=== Retrofit Endpoints ===\n");
-        if (retrofitEndpoints.isEmpty()) {
-            finalReport.append(" (none)\n");
-        }
-        retrofitEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-
-        finalReport.append("\n=== OkHttp Endpoints ===\n");
-        if (okHttpEndpoints.isEmpty()) {
-            finalReport.append(" (none)\n");
-        }
-        okHttpEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-
-        finalReport.append("\n=== Volley Endpoints ===\n");
-        if (volleyEndpoints.isEmpty()) {
-            finalReport.append(" (none)\n");
-        }
-        volleyEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-
-        finalReport.append("\n=== Ktor Endpoints ===\n");
-        if (ktorEndpoints.isEmpty()) {
-            finalReport.append(" (none)\n");
-        }
-        ktorEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-
-        finalReport.append("\n=== Generic URLs Found ===\n");
-        if (genericUrls.isEmpty()) {
-            finalReport.append(" (none)\n");
-        }
-        genericUrls.forEach(url -> finalReport.append("- ").append(url).append("\n"));
-
-        return finalReport.toString();
-    }
+//    private String buildFinalReport(
+//        Set<String> retrofitEndpoints,
+//        Set<String> okHttpEndpoints,
+//        Set<String> volleyEndpoints,
+//        Set<String> ktorEndpoints,
+//        Set<String> genericUrls
+//    ) {
+//        StringBuilder finalReport = new StringBuilder();
+//
+//        finalReport.append("\n=== Retrofit Endpoints ===\n");
+//        if (retrofitEndpoints.isEmpty()) {
+//            finalReport.append(" (none)\n");
+//        }
+//        retrofitEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+//
+//        finalReport.append("\n=== OkHttp Endpoints ===\n");
+//        if (okHttpEndpoints.isEmpty()) {
+//            finalReport.append(" (none)\n");
+//        }
+//        okHttpEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+//
+//        finalReport.append("\n=== Volley Endpoints ===\n");
+//        if (volleyEndpoints.isEmpty()) {
+//            finalReport.append(" (none)\n");
+//        }
+//        volleyEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+//
+//        finalReport.append("\n=== Ktor Endpoints ===\n");
+//        if (ktorEndpoints.isEmpty()) {
+//            finalReport.append(" (none)\n");
+//        }
+//        ktorEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
+//
+//        finalReport.append("\n=== Generic URLs Found ===\n");
+//        if (genericUrls.isEmpty()) {
+//            finalReport.append(" (none)\n");
+//        }
+//        genericUrls.forEach(url -> finalReport.append("- ").append(url).append("\n"));
+//
+//        return finalReport.toString();
+//    }
 
     private void processApkFiltered(File apkFile) {
         resultArea.setText("");
@@ -379,7 +380,7 @@ public class ApiEndpointExtractor extends JFrame {
                         retrofitEndpoints, okHttpEndpoints, volleyEndpoints, ktorEndpoints, genericUrls);
                 }
 
-                return buildFinalReport(retrofitEndpoints, okHttpEndpoints, volleyEndpoints, ktorEndpoints, genericUrls);
+                return analyzer.buildFinalReport(retrofitEndpoints, okHttpEndpoints, volleyEndpoints, ktorEndpoints, genericUrls);
             }
 
             @Override

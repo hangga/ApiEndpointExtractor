@@ -127,7 +127,7 @@ public class Analyzer {
     }
 
     // ==== STEP 4: Build final report ====
-    private String buildFinalReport(
+    String buildFinalReport(
         Set<String> retrofitEndpoints,
         Set<String> okHttpEndpoints,
         Set<String> volleyEndpoints,
