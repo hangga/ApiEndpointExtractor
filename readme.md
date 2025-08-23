@@ -1,8 +1,8 @@
 # APK API Endpoint Extractor
 
-A desktop GUI tool for analyzing APK files and extracting potential API endpoints.  
-It scans decompiled Java code (via **jadx**), and falls back to **dexlib2** if decompilation fails, ensuring as many strings as possible are captured.  
-This tool is useful for **security researchers**, **reverse engineers**, or developers auditing their own mobile apps.
+A simple desktop GUI tool to poke around APKs and fish out hidden API endpoints.
+It tries to crack the APK open with jadx, and if jadx throws a tantrum, dexlib2 steps in as backup so you still catch those juicy strings.
+Perfect for security folks, reverse engineers, or just developers who are curious about what their own APKs are really up to 😁.
 
 
 
