@@ -28,8 +28,8 @@
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/apk-endpoint-extractor.git
-cd apk-endpoint-extractor
+git clone https://github.com/hangga/ApiEndpointExtractor.git
+cd ApiEndpointExtractor
 ````
 
 ### 2. Build the Fat JAR
