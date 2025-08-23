@@ -4,7 +4,7 @@ A desktop GUI tool for analyzing APK files and extracting potential API endpoint
 It scans decompiled Java code (via **jadx**), and falls back to **dexlib2** if decompilation fails, ensuring as many strings as possible are captured.  
 This tool is useful for **security researchers**, **reverse engineers**, or developers auditing their own mobile apps.
 
----
+
 
 ## ✨ Features
 - Extract API endpoints from popular HTTP libraries:
@@ -18,7 +18,7 @@ This tool is useful for **security researchers**, **reverse engineers**, or deve
 - APK metadata extraction (package name, version, etc.) via **apk-parser**.
 - Interactive Swing-based GUI with progress updates.
 
----
+
 
 ## 🛠 Dependencies
 
@@ -31,13 +31,13 @@ This project uses the following libraries:
 
 All dependencies are pulled via **Gradle**.
 
----
+
 
 ## 📸 Screenshot
 
 ![screenshot](https://github.com/hangga/ApiEndpointExtractor/blob/main/Screenshot%202025-08-23%20at%2014.18.05.png?raw=true)
 
----
+
 
 ## 🚀 Getting Started
 
@@ -67,7 +67,7 @@ build/libs/EndpointExtractorGUI-1.0-SNAPSHOT-all.jar
 java -jar build/libs/EndpointExtractorGUI-1.0-SNAPSHOT-all.jar
 ```
 
----
+
 
 ## ⚙️ Requirements
 
@@ -75,7 +75,7 @@ java -jar build/libs/EndpointExtractorGUI-1.0-SNAPSHOT-all.jar
 * Gradle 8+
 * Internet (for first-time dependency download)
 
----
+
 
 ## 📖 Usage
 
@@ -85,7 +85,7 @@ java -jar build/libs/EndpointExtractorGUI-1.0-SNAPSHOT-all.jar
 4. View extracted endpoints in the result area.
 5. Use **Export** to save results to text file.
 
----
+
 
 ## 🏗️ Project Structure
 
@@ -95,7 +95,7 @@ src/main/java/id/web/hangga/
  └── ApkAnalyzer.java            # APK analysis & Jadx integration
 ```
 
----
+
 
 ## 🧩 Tech Stack
 
@@ -104,18 +104,8 @@ src/main/java/id/web/hangga/
 * Jadx (APK decompilation)
 * Gradle + ShadowJar
 
----
+
 
 ## 📜 License
 
 MIT License © 2025 \Hangga Aji Sayekti
-
----
-
-## 🙌 Acknowledgements
-
-* [JADX](https://github.com/skylot/jadx) for the decompiler engine
-* [apk-parser](https://github.com/hsiafan/apk-parser) for APK metadata extraction
-* Inspired by the need for simple **mobile security analysis tools**
-
----
