@@ -10,40 +10,15 @@ package id.web.hangga;
  */
 
 import java.awt.*;
-import java.io.BufferedInputStream;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
-
-import com.android.tools.smali.dexlib2.Opcodes;
-import com.android.tools.smali.dexlib2.dexbacked.DexBackedClassDef;
-import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile;
-import com.android.tools.smali.dexlib2.iface.Method;
-import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
-import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction21c;
-import com.android.tools.smali.dexlib2.iface.reference.StringReference;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
-
-import jadx.api.JadxArgs;
-import jadx.api.JadxDecompiler;
 import jadx.api.JavaClass;
-import net.dongliu.apk.parser.ApkFile;
-import net.dongliu.apk.parser.bean.ApkMeta;
 
 public class ApiEndpointExtractor extends JFrame {
 
@@ -111,7 +86,8 @@ public class ApiEndpointExtractor extends JFrame {
 
         JPanel initialPanel = new JPanel(new GridBagLayout());
         JLabel welcomeLabel = new JLabel("Please select an APK file to begin.");
-        welcomeLabel.setFont(welcomeLabel.getFont().deriveFont(Font.BOLD, 16f));
+        welcomeLabel.setFont(welcomeLabel.getFont()
+            .deriveFont(Font.BOLD, 16f));
         initialPanel.add(welcomeLabel);
         mainContentPanel.add(initialPanel, "INITIAL");
 
@@ -182,160 +158,18 @@ public class ApiEndpointExtractor extends JFrame {
         }
     }
 
-    private String getBasePackage(String fullPackage) {
-        String[] parts = fullPackage.split("\\.");
-        if (parts.length >= 3) {
-            return parts[0] + "." + parts[1] + "." + parts[2];
-        }
-        if (parts.length == 2) {
-            return parts[0] + "." + parts[1];
-        }
-        return parts[0];
-    }
-
-    private void scanClass(JavaClass cls,
-//        String mainPackage,
-        Map<String, DexBackedClassDef> dexClassMap,
-        Set<String> retrofitEndpoints,
-        Set<String> okHttpEndpoints,
-        Set<String> volleyEndpoints,
-        Set<String> ktorEndpoints,
-        Set<String> genericUrls) {
-
-        String code = null;
-        try {
-            code = cls.getCode();
-        } catch (Exception ignore) {
-            // kalau gagal decompile
-        }
-
-        if (code != null) {
-            extractFromJavaCode(code, retrofitEndpoints, okHttpEndpoints, volleyEndpoints, ktorEndpoints, genericUrls);
-        } else {
-            extractFromDex(cls.getFullName(), dexClassMap, genericUrls);
-        }
-    }
-
-    private void extractFromJavaCode(
-        String code,
-        Set<String> retrofitEndpoints,
-        Set<String> okHttpEndpoints,
-        Set<String> volleyEndpoints,
-        Set<String> ktorEndpoints,
-        Set<String> genericUrls
-    ) {
-        Pattern apiUrlPattern = Pattern.compile("\"(https?://[^\"]+)\"");
-        Pattern retrofitPattern = Pattern.compile("@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\\(\"([^\"]+)\"\\)");
-        Pattern okHttpPattern = Pattern.compile("\\.url\\(\"(https?://[^\"]+)\"\\)");
-        Pattern volleyPattern = Pattern.compile("new\\s+(JsonObjectRequest|StringRequest)\\s*\\([^,]+,\\s*\"(https?://[^\"]+)\"");
-        Pattern ktorPattern = Pattern.compile("client\\.(get|post|put|delete)\\(\"(https?://[^\"]+)\"\\)");
-
-        Matcher mApiUrl = apiUrlPattern.matcher(code);
-        while (mApiUrl.find()) genericUrls.add(mApiUrl.group(1) + "  [jadx]");
-
-        Matcher mRetro = retrofitPattern.matcher(code);
-        while (mRetro.find()) retrofitEndpoints.add(mRetro.group(1) + " " + mRetro.group(2));
-
-        Matcher mOk = okHttpPattern.matcher(code);
-        while (mOk.find()) okHttpEndpoints.add(mOk.group(1));
-
-        Matcher mVolley = volleyPattern.matcher(code);
-        while (mVolley.find()) volleyEndpoints.add(mVolley.group(2));
-
-        Matcher mKtor = ktorPattern.matcher(code);
-        while (mKtor.find()) ktorEndpoints.add(mKtor.group(2));
-    }
-
-
-    private void extractFromDex(String fullName,
-        Map<String, DexBackedClassDef> dexClassMap,
-        Set<String> genericUrls) {
-
-        String dexKey = "L" + fullName.replace('.', '/') + ";";
-        DexBackedClassDef classDef = dexClassMap.get(dexKey);
-        if (classDef == null) return;
-
-        for (Method method : classDef.getMethods()) {
-            if (method.getImplementation() == null) continue;
-
-            for (Instruction insn : method.getImplementation().getInstructions()) {
-                if (insn instanceof Instruction21c insn21c) {
-                    Object ref = insn21c.getReference();
-                    if (ref instanceof StringReference strRef) {
-                        String str = strRef.getString();
-                        if (str.startsWith("http://") || str.startsWith("https://")) {
-                            genericUrls.add(str + "  [smali]");
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     private String getBanner() {
         return """
-     /$$$$$$$  /$$                         /$$ /$$ /$$           /$$
-    | $$__  $$|__/                        |__/| $$| $$          | $$
-    | $$  \\ $$ /$$  /$$$$$$$ /$$$$$$/$$$$  /$$| $$| $$  /$$$$$$ | $$$$$$$
-    | $$$$$$$ | $$ /$$_____/| $$_  $$_  $$| $$| $$| $$ |____  $$| $$__  $$
-    | $$__  $$| $$|  $$$$$$ | $$ \\ $$ \\ $$| $$| $$| $$  /$$$$$$$| $$  \\ $$
-    | $$  \\ $$| $$ \\____  $$| $$ | $$ | $$| $$| $$| $$ /$$__  $$| $$  | $$
-    | $$$$$$$/| $$ /$$$$$$$/| $$ | $$ | $$| $$| $$| $$|  $$$$$$$| $$  | $$ /$$ /$$ /$$
-    |_______/ |__/|_______/ |__/ |__/ |__/|__/|__/|__/ \\_______/|__/  |__/|__/|__/|__/
-    """;
+             /$$$$$$$  /$$                         /$$ /$$ /$$           /$$
+            | $$__  $$|__/                        |__/| $$| $$          | $$
+            | $$  \\ $$ /$$  /$$$$$$$ /$$$$$$/$$$$  /$$| $$| $$  /$$$$$$ | $$$$$$$
+            | $$$$$$$ | $$ /$$_____/| $$_  $$_  $$| $$| $$| $$ |____  $$| $$__  $$
+            | $$__  $$| $$|  $$$$$$ | $$ \\ $$ \\ $$| $$| $$| $$  /$$$$$$$| $$  \\ $$
+            | $$  \\ $$| $$ \\____  $$| $$ | $$ | $$| $$| $$| $$ /$$__  $$| $$  | $$
+            | $$$$$$$/| $$ /$$$$$$$/| $$ | $$ | $$| $$| $$| $$|  $$$$$$$| $$  | $$ /$$ /$$ /$$
+            |_______/ |__/|_______/ |__/ |__/ |__/|__/|__/|__/ \\_______/|__/  |__/|__/|__/|__/
+            """;
     }
-
-
-    private String extractMainPackage(File apkFile) {
-        try (ApkFile apk = new ApkFile(apkFile)) {
-            ApkMeta meta = apk.getApkMeta();
-            return getBasePackage(meta.getPackageName());
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-//    private String buildFinalReport(
-//        Set<String> retrofitEndpoints,
-//        Set<String> okHttpEndpoints,
-//        Set<String> volleyEndpoints,
-//        Set<String> ktorEndpoints,
-//        Set<String> genericUrls
-//    ) {
-//        StringBuilder finalReport = new StringBuilder();
-//
-//        finalReport.append("\n=== Retrofit Endpoints ===\n");
-//        if (retrofitEndpoints.isEmpty()) {
-//            finalReport.append(" (none)\n");
-//        }
-//        retrofitEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-//
-//        finalReport.append("\n=== OkHttp Endpoints ===\n");
-//        if (okHttpEndpoints.isEmpty()) {
-//            finalReport.append(" (none)\n");
-//        }
-//        okHttpEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-//
-//        finalReport.append("\n=== Volley Endpoints ===\n");
-//        if (volleyEndpoints.isEmpty()) {
-//            finalReport.append(" (none)\n");
-//        }
-//        volleyEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-//
-//        finalReport.append("\n=== Ktor Endpoints ===\n");
-//        if (ktorEndpoints.isEmpty()) {
-//            finalReport.append(" (none)\n");
-//        }
-//        ktorEndpoints.forEach(ep -> finalReport.append("- ").append(ep).append("\n"));
-//
-//        finalReport.append("\n=== Generic URLs Found ===\n");
-//        if (genericUrls.isEmpty()) {
-//            finalReport.append(" (none)\n");
-//        }
-//        genericUrls.forEach(url -> finalReport.append("- ").append(url).append("\n"));
-//
-//        return finalReport.toString();
-//    }
 
     private void processApkFiltered(File apkFile) {
         resultArea.setText("");
@@ -345,49 +179,24 @@ public class ApiEndpointExtractor extends JFrame {
         browseButton.setEnabled(false);
 
         SwingWorker<String, String> worker = new SwingWorker<>() {
-            private final Set<String> retrofitEndpoints = new TreeSet<>();
-            private final Set<String> okHttpEndpoints = new TreeSet<>();
-            private final Set<String> volleyEndpoints = new TreeSet<>();
-            private final Set<String> ktorEndpoints = new TreeSet<>();
-            private final Set<String> genericUrls = new TreeSet<>();
-
             @Override
             protected String doInBackground() {
                 publish("Initializing Jadx...");
-
-                JadxArgs args = new JadxArgs();
-                args.getInputFiles().add(apkFile);
-
-                String mainPackage = extractMainPackage(apkFile);
-
+                String mainPackage = analyzer.extractMainPackage(apkFile);
                 publish("Package Name: " + mainPackage);
 
-                JadxDecompiler decompiler = new JadxDecompiler(args);
-                publish("Loading APK file...");
-                decompiler.load();
+                List<JavaClass> javaClasses = analyzer.loadJavaClasses(apkFile, this::publish);
 
-                List<JavaClass> classes = decompiler.getClasses();
-                Map<String, DexBackedClassDef> dexClassMap = loadDexClasses(apkFile);
-
-                int total = classes.size();
-                int count = 0;
-
-                for (JavaClass cls : classes) {
-                    if (!cls.getFullName().contains(mainPackage)) continue;
-                    count++;
-                    publish("Processing class " + count + "/" + total + ": " + cls.getFullName());
-                    scanClass(cls, /*mainPackage,*/ dexClassMap,
-                        retrofitEndpoints, okHttpEndpoints, volleyEndpoints, ktorEndpoints, genericUrls);
-                }
-
-                return analyzer.buildFinalReport(retrofitEndpoints, okHttpEndpoints, volleyEndpoints, ktorEndpoints, genericUrls);
+                analyzer.iteratingScan(javaClasses, analyzer.loadDexClasses(apkFile, this::publish), mainPackage, this::publish);
+                return analyzer.buildFinalReport();
             }
 
             @Override
             protected void process(List<String> chunks) {
                 for (String s : chunks) {
                     resultArea.append(s + "\n");
-                    resultArea.setCaretPosition(resultArea.getDocument().getLength());
+                    resultArea.setCaretPosition(resultArea.getDocument()
+                        .getLength());
                 }
             }
 
@@ -402,27 +211,6 @@ public class ApiEndpointExtractor extends JFrame {
                     browseButton.setEnabled(true);
                 }
             }
-
-            private Map<String, DexBackedClassDef> loadDexClasses(File apkFile) {
-                Map<String, DexBackedClassDef> dexClassMap = new HashMap<>();
-                try (ZipFile zipFile = new ZipFile(apkFile)) {
-                    Enumeration<? extends ZipEntry> entries = zipFile.entries();
-                    while (entries.hasMoreElements()) {
-                        ZipEntry entry = entries.nextElement();
-                        if (entry.getName().endsWith(".dex")) {
-                            try (InputStream dexStream = new BufferedInputStream(zipFile.getInputStream(entry))) {
-                                DexBackedDexFile dexFile = DexBackedDexFile.fromInputStream(Opcodes.getDefault(), dexStream);
-                                for (DexBackedClassDef classDef : dexFile.getClasses()) {
-                                    dexClassMap.put(classDef.getType(), classDef);
-                                }
-                            }
-                        }
-                    }
-                } catch (IOException e) {
-                    publish("⚠️ Warning: dexlib2 preload failed: " + e.getMessage());
-                }
-                return dexClassMap;
-            }
         };
 
         worker.execute();
@@ -432,8 +220,7 @@ public class ApiEndpointExtractor extends JFrame {
         JEditorPane ep = new JEditorPane("text/html", "<html><body style='font-family:sans-serif; font-size:12px;'>" + "<p>Apk API Endpoint Extractor</p>" +
             "<p>Built with <span style='color:lime;'>selo ❤️ </span> by Hangga Aji Sayekti</p>" +
             "<p> → <a href='https://github.com/hangga'>GitHub/hangga</a></p>" +
-            "<p> → <a href='https://www.linkedin.com/in/hanggaajisayekti/'>linkedin/HanggaAjiSayekti</a></p>" +
-            "</body></html>");
+            "<p> → <a href='https://www.linkedin.com/in/hanggaajisayekti/'>linkedin/HanggaAjiSayekti</a></p>" + "</body></html>");
         ep.setEditable(false);
         ep.setOpaque(false);
         return ep;

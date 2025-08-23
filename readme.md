@@ -84,8 +84,7 @@ java -jar build/libs/EndpointExtractorGUI-1.0-SNAPSHOT-all.jar
 ```
 src/main/java/id/web/hangga/
  ├── ApiEndpointExtractor.java   # Main GUI
- ├── ApkAnalyzer.java            # APK analysis & Jadx integration
- └── utils/                      # (optional future utilities)
+ └── ApkAnalyzer.java            # APK analysis & Jadx integration
 ```
 
 ---
