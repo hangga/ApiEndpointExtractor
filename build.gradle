@@ -30,6 +30,8 @@ dependencies {
     implementation 'com.android.tools.smali:smali-baksmali:3.0.9'
 
     implementation 'net.dongliu:apk-parser:2.6.10'
+
+    implementation 'com.android.tools.build:bundletool:1.18.1'
 }
 
 application {

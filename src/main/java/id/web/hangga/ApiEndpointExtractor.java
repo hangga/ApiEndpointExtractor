@@ -185,9 +185,14 @@ public class ApiEndpointExtractor extends JFrame {
                 String mainPackage = analyzer.extractMainPackage(apkFile);
                 publish("Package Name: " + mainPackage);
 
-                List<JavaClass> javaClasses = analyzer.loadJavaClasses(apkFile, this::publish);
+                try {
+                    analyzer.analyze(apkFile, this::publish);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                //                List<JavaClass> javaClasses = analyzer.loadJavaClasses(apkFile, this::publish);
 
-                analyzer.iteratingScan(javaClasses, analyzer.loadDexClasses(apkFile, this::publish), mainPackage, this::publish);
+//                analyzer.iteratingScan(javaClasses, analyzer.loadDexClasses(apkFile, this::publish), mainPackage, this::publish);
                 return analyzer.buildFinalReport();
             }
 
