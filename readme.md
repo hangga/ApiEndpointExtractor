@@ -1,3 +1,5 @@
+
+
 # APK API Endpoint Extractor
 
 A simple desktop GUI tool to poke around APKs and fish out hidden API endpoints.
@@ -90,7 +92,7 @@ java -jar build/libs/EndpointExtractorGUI-1.0-SNAPSHOT-all.jar
 ```
 src/main/java/id/web/hangga/
  ├── ApiEndpointExtractor.java   # Main GUI
- └── ApkAnalyzer.java            # APK analysis & Jadx integration
+ └── Analyzer.java            # APK analysis & Jadx integration
 ```
 
 
